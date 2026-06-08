@@ -16,8 +16,8 @@ REGIONS: dict[str, tuple[str, str]] = {
 def fill_time_gaps(df: pd.DataFrame, freq: str = "h") -> pd.DataFrame:
     """Привести каждый ряд к регулярной сетке и заполнить пропуски интерполяцией."""
     out = []
-    for uid, g in df.sort_values("ds").groupby("unique_id"):
-        g = g.drop_duplicates("ds")
+    for uid, g in df.groupby("unique_id", sort=False):
+        g = g.sort_values("ds").drop_duplicates("ds")
         full = pd.date_range(g["ds"].min(), g["ds"].max(), freq=freq)
         g = g.set_index("ds").reindex(full)
         g["y"] = g["y"].interpolate("time").ffill().bfill()
@@ -59,6 +59,11 @@ def prepare_panel(
     # общий пересекающийся диапазон по всем рядам
     lo = panel.groupby("unique_id")["ds"].min().max()
     hi = panel.groupby("unique_id")["ds"].max().min()
+    if lo > hi:
+        raise ValueError(
+            f"Нет общего диапазона дат по регионам после фильтрации "
+            f"(поздний общий старт {lo} > ранний общий конец {hi})."
+        )
     panel = panel[(panel["ds"] >= lo) & (panel["ds"] <= hi)]
     return panel.sort_values(["unique_id", "ds"]).reset_index(drop=True)
 
