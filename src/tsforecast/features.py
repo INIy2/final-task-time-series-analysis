@@ -16,7 +16,7 @@ def feature_config(season: int = 24, weekly: int = 168) -> dict:
     }
 
 
-def make_mlforecast(models, freq: str = "h", season: int = 24, weekly: int = 168):
+def make_mlforecast(models: list, freq: str = "h", season: int = 24, weekly: int = 168) -> "MLForecast":
     """Собрать MLForecast с признаками ВР для глобального обучения по панели."""
     from mlforecast import MLForecast
 
