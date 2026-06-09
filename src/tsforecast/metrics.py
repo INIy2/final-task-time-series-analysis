@@ -33,6 +33,8 @@ def coverage(cv_df: pd.DataFrame, model: str, level: int) -> float:
 
 def winkler_score(cv_df: pd.DataFrame, model: str, level: int) -> float:
     """Средний Winkler score интервала (меньше — лучше)."""
+    if not 0 < level < 100:
+        raise ValueError(f"level должен быть в диапазоне 1..99, получено {level}")
     alpha = 1 - level / 100
     lo, hi = cv_df[f"{model}-lo-{level}"].to_numpy(), cv_df[f"{model}-hi-{level}"].to_numpy()
     y = cv_df["y"].to_numpy()
@@ -51,12 +53,24 @@ def diebold_mariano(e1: np.ndarray, e2: np.ndarray, h: int, power: int = 2) -> t
     from scipy.stats import t as student_t
 
     e1, e2 = np.asarray(e1, float), np.asarray(e2, float)
+    if e1.shape != e2.shape:
+        raise ValueError("e1 и e2 должны быть одной длины")
+    if h < 1:
+        raise ValueError("h должно быть >= 1")
     d = np.abs(e1) ** power - np.abs(e2) ** power
     n = len(d)
+    if n <= h:
+        raise ValueError(f"нужно как минимум {h + 1} наблюдений для h={h}, получено {n}")
     d_bar = d.mean()
     # длиннопериодная дисперсия с учётом автокорреляции до лага h-1
-    gamma = [np.cov(d[k:], d[:-k])[0, 1] if k else d.var() for k in range(h)]
+    # (gamma[0] — выборочная дисперсия с ddof=1 для согласованности с np.cov)
+    gamma = [np.cov(d[k:], d[:-k])[0, 1] if k else d.var(ddof=1) for k in range(h)]
     var_d = (gamma[0] + 2 * sum(gamma[1:])) / n
+    if var_d <= 0:
+        raise ValueError(
+            "оценка длиннопериодной дисперсии не положительна "
+            f"(var_d={var_d:.3g}); тест ДМ неприменим на этих данных"
+        )
     dm = d_bar / np.sqrt(var_d)
     # поправка Харви на малую выборку
     harvey = np.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
