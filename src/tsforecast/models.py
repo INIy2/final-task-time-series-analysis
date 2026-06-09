@@ -31,10 +31,16 @@ def ml_models() -> dict:
     from xgboost import XGBRegressor
     from sklearn.ensemble import RandomForestRegressor
 
+    # random_state фиксирован: RF/XGB/LGBM стохастичны (bootstrap/сэмплинг),
+    # без сида метрики (включая лучшую модель) «плывут» между прогонами —
+    # для воспроизводимости отчёта это недопустимо.
     return {
-        "LGBM": LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=64, verbosity=-1),
-        "XGB": XGBRegressor(n_estimators=300, learning_rate=0.05, max_depth=6, verbosity=0),
-        "RF": RandomForestRegressor(n_estimators=200, max_depth=12, n_jobs=-1),
+        "LGBM": LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=64,
+                              random_state=42, verbosity=-1),
+        "XGB": XGBRegressor(n_estimators=300, learning_rate=0.05, max_depth=6,
+                            random_state=42, verbosity=0),
+        "RF": RandomForestRegressor(n_estimators=200, max_depth=12,
+                                    random_state=42, n_jobs=-1),
     }
 
 
