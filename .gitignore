@@ -10,3 +10,6 @@ data/raw/
 venv/
 lightning_logs/
 data/prepared/pjm_panel_120d.parquet
+
+# локальные рабочие материалы (не часть сдачи)
+docs/superpowers/
