@@ -17,7 +17,7 @@ def statistical_models(season_length: int = 24) -> list:
               season_length=season_length, alias="ARIMA_manual"),
         AutoETS(season_length=season_length),                         # авто
         AutoTheta(season_length=season_length),                       # авто
-        MSTL(season_length=[24, 168], alias="MSTL"),                  # ручной, двойная сезонность
+        MSTL(season_length=[season_length, season_length * 7], alias="MSTL"),  # ручной, двойная сезонность (суточная + недельная)
     ]
 
 
