@@ -9,3 +9,4 @@ data/raw/
 .venv/
 venv/
 lightning_logs/
+data/prepared/pjm_panel_120d.parquet
