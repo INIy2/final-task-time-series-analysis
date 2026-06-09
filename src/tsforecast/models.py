@@ -12,7 +12,11 @@ def statistical_models(season_length: int = 24) -> list:
     from statsforecast.models import AutoARIMA, ARIMA, AutoETS, AutoTheta, MSTL
 
     return [
-        AutoARIMA(season_length=season_length),                       # авто
+        # approximation=True: оценка по CSS на этапе перебора моделей вместо полного MLE.
+        # На почасовых рядах (m=24) ускоряет AutoARIMA ~в 19 раз (177с → 9с на ряд/окно),
+        # не сужая пространство поиска. Спека прямо требует ограничивать стоимость
+        # сезонного бэктеста на почасовых данных (раздел 9).
+        AutoARIMA(season_length=season_length, approximation=True),   # авто
         ARIMA(order=(2, 0, 1), seasonal_order=(1, 1, 1),              # ручной (по ACF/PACF)
               season_length=season_length, alias="ARIMA_manual"),
         AutoETS(season_length=season_length),                         # авто
