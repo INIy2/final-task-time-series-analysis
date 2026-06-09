@@ -55,9 +55,9 @@ def plot_forecast(cv_df: pd.DataFrame, uid: str, model: str, level: int = 80, pa
 def plot_residuals(cv_df: pd.DataFrame, uid: str, model: str, path: str | None = None):
     from statsmodels.graphics.tsaplots import plot_acf
 
-    g = cv_df[cv_df.unique_id == uid].sort_values("ds")
-    resid = (g["y"] - g[model]).dropna()
+    g = cv_df[cv_df.unique_id == uid].sort_values("ds").dropna(subset=["y", model])
+    resid = g["y"] - g[model]
     fig, axes = plt.subplots(1, 2, figsize=(12, 3))
-    axes[0].plot(g["ds"], g["y"] - g[model], lw=0.6); axes[0].set_title(f"Остатки {model}: {uid}")
+    axes[0].plot(g["ds"], resid, lw=0.6); axes[0].set_title(f"Остатки {model}: {uid}")
     plot_acf(resid, lags=48, ax=axes[1])
     return _save(fig, path)
